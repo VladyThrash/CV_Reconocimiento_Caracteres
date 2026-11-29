@@ -1,0 +1,4 @@
+Debido a que no se pueden alojar archivos pesados en el reposotorio remoto, descarga 
+el dataset desde: 
+
+https://www.kaggle.com/datasets/pascalbliem/handwritten-chinese-character-hanzi-datasets
