@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El servidor de desarrollo corre en la red local sin TLS (http://IP:8000).
+     Antes de publicar el sistema fuera de la red local hay que pasar a HTTPS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
