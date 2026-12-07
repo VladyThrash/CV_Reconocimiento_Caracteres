@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Retícula de escaneo -->
+    <path
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="4"
+        android:pathData="M30,42v-12h12 M66,30h12v12 M78,66v12h-12 M42,78h-12v-12" />
+    <!-- Carácter 中 -->
+    <path
+        android:strokeColor="#E8FBFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M42,45h24v17h-24z M54,37v35" />
+</vector>
