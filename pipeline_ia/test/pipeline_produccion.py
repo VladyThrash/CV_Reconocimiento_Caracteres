@@ -42,6 +42,17 @@ NOMBRES_A_CARACTER: dict[str, str] = {
     "BACKSLASH": "\\",
     "DOT": ".",
     "DOUBLE_DOT": "..",
+    # Carpetas de CASIA-HWDB (Kaggle) que escriben el símbolo con palabras
+    "asterisk": "*",
+    "backslash": "\\",
+    "colon": ":",
+    "double_quote": '"',
+    "forward_slash": "/",
+    "full_stop": ".",
+    "greater_than": ">",
+    "less_than": "<",
+    "question_mark": "?",
+    "vertical_bar": "|",
 }
 
 VALID_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
