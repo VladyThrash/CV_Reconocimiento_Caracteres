@@ -1,0 +1,12 @@
+# torch y torchvision se instalan antes, desde su propio índice (CPU):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+ultralytics==8.4.222
+opencv-python==5.1.0.95
+numpy==2.5.4
+PyYAML==6.0.4
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+
+# Pruebas
+pytest==9.2.0
+httpx==0.29.0
