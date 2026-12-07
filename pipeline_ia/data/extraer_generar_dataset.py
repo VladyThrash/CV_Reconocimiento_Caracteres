@@ -7,7 +7,7 @@ import numpy as np
 import yaml
 
 # Paths
-BASE_DATA_DIR = Path(__file__).resolve().parents            # Path a directorio actual.
+BASE_DATA_DIR = Path(__file__).resolve().parent           # Path a directorio actual.
 RAW_ZIPS_DIR = BASE_DATA_DIR / "raw_zips"                   # Dirección del dataset .zip
 EXTRACTED_GNT_DIR = BASE_DATA_DIR / "raw_gnt"               # Dirección al dataset extraido.
 YOLO_OUT_DIR = BASE_DATA_DIR / "dataset_yolo_completo"      # Dirección al dataset con descriptores YOLO txt.
@@ -17,16 +17,47 @@ MARGIN_RATIO = 0.18
 VAL_EVERY_N = 10  # 1 de cada 10 muestras por clase va a val (split 90/10 estratificado sin gastar RAM)
 
 
-def descomprimir_zips(zips_dir: Path, dest_dir: Path) -> list[Path]:
+def descomprimir_gnt(zips_dir: Path, dest_dir: Path) -> list[Path]:
+    # Solo se extraen los .gnt; los .png se leen directamente desde el .zip
     dest_dir.mkdir(parents=True, exist_ok=True)
     for zip_path in sorted(zips_dir.glob("*.zip")):
         marker = dest_dir / f".done_{zip_path.stem}"
         if not marker.exists():
-            print(f"Descomprimiendo {zip_path.name}...")
             with zipfile.ZipFile(zip_path, "r") as zf:
-                zf.extractall(dest_dir)
-            marker.touch()
+                miembros = [n for n in zf.namelist() if n.lower().endswith(".gnt")]
+                if miembros:
+                    print(f"Descomprimiendo {zip_path.name}...")
+                    zf.extractall(dest_dir, members=miembros)
+                    marker.touch()
     return sorted(dest_dir.rglob("*.gnt"))
+
+
+def decodificar_nombre_zip(info: zipfile.ZipInfo) -> str:
+    # El .zip guarda los nombres en UTF-8 sin indicarlo y zipfile los interpreta como cp437
+    if info.flag_bits & 0x800:
+        return info.filename
+    try:
+        return info.filename.encode("cp437").decode("utf-8")
+    except UnicodeError:
+        return info.filename
+
+
+def iterar_registros_png_zip(zip_path: Path):
+    # Estructura esperada: <split>/<caracter>/<n>.png
+    # No se descomprime a disco: en Windows, carpetas con nombres distintos se mezclarían
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        for info in zf.infolist():
+            if not info.filename.lower().endswith(".png"):
+                continue
+            partes = decodificar_nombre_zip(info).split("/")
+            if len(partes) < 2:
+                continue
+
+            buffer = np.frombuffer(zf.read(info), dtype=np.uint8)
+            img = cv2.imdecode(buffer, cv2.IMREAD_GRAYSCALE)
+            if img is None:
+                continue
+            yield partes[-2], img
 
 
 def decodificar_etiqueta_gnt(raw_tag: bytes) -> str | None:
@@ -102,9 +133,10 @@ def normalizar_y_obtener_descriptor(
 
 
 def construir_dataset_yolo() -> None:
-    gnt_files = descomprimir_zips(RAW_ZIPS_DIR, EXTRACTED_GNT_DIR)
-    if not gnt_files:
-        raise FileNotFoundError(f"No se encontraron archivos .gnt en {RAW_ZIPS_DIR} ni en {EXTRACTED_GNT_DIR}")
+    gnt_files = descomprimir_gnt(RAW_ZIPS_DIR, EXTRACTED_GNT_DIR)
+    zip_files = sorted(RAW_ZIPS_DIR.glob("*.zip"))
+    if not gnt_files and not zip_files:
+        raise FileNotFoundError(f"No se encontraron archivos .zip en {RAW_ZIPS_DIR} ni .gnt en {EXTRACTED_GNT_DIR}")
 
     for split in ("train", "val"):
         (YOLO_OUT_DIR / "images" / split).mkdir(parents=True, exist_ok=True)
@@ -114,13 +146,21 @@ def construir_dataset_yolo() -> None:
     conteo_por_clase: dict[str, int] = defaultdict(int)
     totales = {"train": 0, "val": 0}
 
+    # Cada fuente es (nombre, split forzado, registros)
+    fuentes = []
     for gnt_path in gnt_files:
         nombre_lower = gnt_path.name.lower()
         split_forzado = "val" if ("tst" in nombre_lower or "test" in nombre_lower) else (
             "train" if ("trn" in nombre_lower or "train" in nombre_lower) else None
         )
+        fuentes.append((gnt_path.name, split_forzado, iterar_registros_gnt(gnt_path)))
 
-        for label, bitmap in iterar_registros_gnt(gnt_path):
+    # Los .png siempre se reparten 90/10, aunque el .zip se llame "Test"
+    for zip_path in zip_files:
+        fuentes.append((zip_path.name, None, iterar_registros_png_zip(zip_path)))
+
+    for nombre, split_forzado, registros in fuentes:
+        for label, bitmap in registros:
             resultado = normalizar_y_obtener_descriptor(bitmap)
             if resultado is None:
                 continue
@@ -147,7 +187,14 @@ def construir_dataset_yolo() -> None:
             lbl_out.write_text(f"{cls_id} {xc:.6f} {yc:.6f} {wn:.6f} {hn:.6f}\n", encoding="utf-8")
             totales[split] += 1
 
-        print(f"Procesado {gnt_path.name} | Clases acumuladas: {len(char_to_id)} | Train: {totales['train']} | Val: {totales['val']}")
+            procesadas = totales["train"] + totales["val"]
+            if procesadas % 10_000 == 0:
+                print(f"  {procesadas:,} imágenes procesadas...", flush=True)
+
+        print(f"Procesado {nombre} | Clases acumuladas: {len(char_to_id)} | Train: {totales['train']} | Val: {totales['val']}")
+
+    if not char_to_id:
+        raise FileNotFoundError(f"No se encontraron imágenes .png ni registros .gnt en {RAW_ZIPS_DIR}")
 
     id_to_char = {idx: ch for ch, idx in sorted(char_to_id.items(), key=lambda item: item[1])}
     data_yaml = {
