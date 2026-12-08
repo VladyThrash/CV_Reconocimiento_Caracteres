@@ -36,6 +36,7 @@ import mx.uv.fiee.hanziguard.gl.SceneView
 @Composable
 fun PantallaMenu(
     vistaGl: SceneView,
+    alHistoria: () -> Unit,
     alEscanear: () -> Unit,
     alVerIntruso: () -> Unit,
     alAjustes: () -> Unit,
@@ -66,7 +67,8 @@ fun PantallaMenu(
         TextoHud("PROTOCOLO CORTAFUEGOS", color = Colores.Texto, tamano = 13, centrado = true)
         Spacer(Modifier.weight(1f))
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            BotonNeon("INICIAR ESCANEO", alEscanear, Modifier.fillMaxWidth(), relleno = true)
+            BotonNeon("INICIAR HISTORIA", alHistoria, Modifier.fillMaxWidth(), relleno = true)
+            BotonNeon("JUGAR DIRECTO", alEscanear, Modifier.fillMaxWidth())
             BotonNeon("EL INTRUSO (MODELO 3D)", alVerIntruso, Modifier.fillMaxWidth(), color = Colores.Carmesi)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 BotonNeon("AJUSTES", alAjustes, Modifier.weight(1f))

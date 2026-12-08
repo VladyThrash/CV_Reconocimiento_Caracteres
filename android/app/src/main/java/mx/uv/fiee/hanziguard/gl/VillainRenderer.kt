@@ -40,6 +40,10 @@ class VillainRenderer(context: Context) {
     private val modeloVista = FloatArray(16)
     private val modelo = FloatArray(16)
     private val luzVista = FloatArray(4)
+    private val luz2Vista = FloatArray(4)
+
+    private val poseHablando = FloatArray(animador.posiciones.size)
+    private var boca = 0f
 
     init {
         subirGeometria()
@@ -49,8 +53,16 @@ class VillainRenderer(context: Context) {
         if (animador.avanzar(segundos)) subirGeometria()
     }
 
-    private fun subirGeometria() {
-        geometria.reconstruir(animador.posiciones)
+    /** Abre la boca encima del gesto actual; se llama después de [avanzar] en cada cuadro. */
+    fun hablar(apertura: Float) {
+        if (apertura == 0f && boca == 0f) return
+        boca = apertura
+        animador.conBoca(apertura, poseHablando)
+        subirGeometria(poseHablando)
+    }
+
+    private fun subirGeometria(pose: FloatArray = animador.posiciones) {
+        geometria.reconstruir(pose)
         for (p in listOf(cara, nuca, capucha, borde)) {
             p.buffer.position(0)
             p.buffer.put(p.origen.datos, 0, p.origen.vertices * BufferVertices.PASO)
@@ -82,12 +94,15 @@ class VillainRenderer(context: Context) {
         Matrix.multiplyMM(mvp, 0, proyeccion, 0, modeloVista, 0)
         // La luz queda fija en el mundo, como al colocarla después de la matriz de vista
         Matrix.multiplyMV(luzVista, 0, vista, 0, LUZ_MUNDO, 0)
+        Matrix.multiplyMV(luz2Vista, 0, vista, 0, LUZ_INTRUSA, 0)
 
         val estilo = escena.estilo
         programa.usar()
         GLES30.glUniformMatrix4fv(programa.uniforme("uMVP"), 1, false, mvp, 0)
         GLES30.glUniformMatrix4fv(programa.uniforme("uModeloVista"), 1, false, modeloVista, 0)
         GLES30.glUniform3f(programa.uniforme("uLuz"), luzVista[0], luzVista[1], luzVista[2])
+        GLES30.glUniform3f(programa.uniforme("uLuz2"), luz2Vista[0], luz2Vista[1], luz2Vista[2])
+        GLES30.glUniform1f(programa.uniforme("uIntensidad2"), escena.luzIntrusa)
         GLES30.glUniform1f(programa.uniforme("uTiempo"), tiempo)
         GLES30.glUniform1f(programa.uniforme("uGlitch"), maxOf(escena.glitch, 1f - presencia, golpe))
         GLES30.glUniform1f(programa.uniforme("uPresencia"), presencia)
@@ -154,6 +169,9 @@ class VillainRenderer(context: Context) {
 
     private companion object {
         val LUZ_MUNDO = floatArrayOf(2f, 4f, 5f, 1f)
+
+        /** Segunda luz, baja y lateral, para el tono amenazante de la cinemática. */
+        val LUZ_INTRUSA = floatArrayOf(-3f, -2f, 1.5f, 1f)
         val PIEL = floatArrayOf(0.85f, 0.70f, 0.72f)
 
         const val VERTICES = """
@@ -198,6 +216,8 @@ class VillainRenderer(context: Context) {
             uniform vec3 uColor;
             uniform vec3 uTinte;
             uniform vec3 uLuz;
+            uniform vec3 uLuz2;
+            uniform float uIntensidad2;
             uniform float uEspecular;
             uniform float uBrillo;
             uniform float uTiempo;
@@ -220,6 +240,8 @@ class VillainRenderer(context: Context) {
                 // 0.55 = ambiente global de OpenGL (0.2) + ambiente de la luz (0.35)
                 vec3 color = clamp(uColor * (0.55 + difusa) + vec3(uEspecular * espec), 0.0, 1.0);
                 if (uUsarTextura == 1) color *= texture(uTextura, vUV).rgb;
+                float difusa2 = max(dot(n, normalize(uLuz2 - vPosicion)), 0.0);
+                color = clamp(color + uTinte * difusa2 * uIntensidad2 * 0.55, 0.0, 1.0);
 
                 float alfa = 1.0;
                 if (uEstilo == 1) {

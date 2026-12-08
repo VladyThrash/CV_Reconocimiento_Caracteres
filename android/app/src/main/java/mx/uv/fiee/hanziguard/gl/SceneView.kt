@@ -46,6 +46,8 @@ class SceneView(context: Context) : GLSurfaceView(context) {
         private var fondo: CameraBackground? = null
         private var villano: VillainRenderer? = null
         private var lluvia: CodeRain? = null
+        private var archivo: ArchivoCaracteres? = null
+        private var decorado: Decorado? = null
 
         private var ancho = 1
         private var alto = 1
@@ -54,7 +56,7 @@ class SceneView(context: Context) : GLSurfaceView(context) {
         private val desplazamiento = FloatArray(16)
         private val vista = FloatArray(16)
 
-        private var inicio = 0L
+        private var reloj = 0f
         private var anterior = 0L
         private var presencia = 0f
         private var golpe = 0f
@@ -65,13 +67,14 @@ class SceneView(context: Context) : GLSurfaceView(context) {
             fondo = camara
             villano = VillainRenderer(context)
             lluvia = CodeRain()
+            archivo = ArchivoCaracteres()
+            decorado = Decorado()
             camara.alLlegarCuadro {}
             principal.post {
                 surfaceTexture = camara.surfaceTexture
                 oyenteCamara?.invoke(camara.surfaceTexture)
             }
-            inicio = System.nanoTime()
-            anterior = inicio
+            anterior = System.nanoTime()
         }
 
         override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
@@ -83,8 +86,9 @@ class SceneView(context: Context) : GLSurfaceView(context) {
         override fun onDrawFrame(gl: GL10?) {
             val actual = escena
             val ahora = System.nanoTime()
-            val dt = ((ahora - anterior) / 1e9f).coerceIn(0f, 0.1f)
-            val tiempo = ((ahora - inicio) / 1e9f) % 600f
+            val dt = if (actual.congelada) 0f else ((ahora - anterior) / 1e9f).coerceIn(0f, 0.1f)
+            reloj = (reloj + dt) % 600f
+            val tiempo = reloj
             anterior = ahora
 
             GLES30.glDepthMask(true)
@@ -115,18 +119,49 @@ class SceneView(context: Context) : GLSurfaceView(context) {
             golpe = maxOf(0f, golpe - dt / 0.5f)
 
             val modelo = villano ?: return
-            modelo.animador.cambiar(actual.expresion)
+            modelo.animador.cambiar(actual.expresion, actual.duracionGesto)
             modelo.avanzar(dt)
+            modelo.hablar(actual.boca)
             if (actual.lluvia) lluvia?.avanzar(dt)
-            if (presencia <= 0f && !actual.lluvia) return
+            if (actual.camaraCine == null && presencia <= 0f && !actual.lluvia) return
 
             // Lente del programa original: glFrustum con semialtura 0.5 en el plano cercano
             val aspecto = ancho.toFloat() / alto
-            Matrix.frustumM(proyeccion, 0, -APERTURA * aspecto, APERTURA * aspecto, -APERTURA, APERTURA, 1f, 7f)
-            Matrix.setIdentityM(vista, 0)
-            Matrix.translateM(vista, 0, 0f, 0f, -DISTANCIA)
+            val cine = actual.camaraCine
+            val lejos = if (cine == null) 7f else 40f
+            Matrix.frustumM(proyeccion, 0, -APERTURA * aspecto, APERTURA * aspecto, -APERTURA, APERTURA, 1f, lejos)
+            if (cine == null) {
+                Matrix.setIdentityM(vista, 0)
+                Matrix.translateM(vista, 0, 0f, 0f, -DISTANCIA)
+            } else {
+                val (x, y, z) = cine.posicion()
+                val sx = 0.12f * actual.actores.temblor * sin(tiempo * 47f)
+                val sy = 0.12f * actual.actores.temblor * sin(tiempo * 61f)
+                Matrix.setLookAtM(vista, 0, x + sx, y + sy, z, sx, cine.alturaObjetivo + sy, cine.objetivoZ, 0f, 1f, 0f)
+            }
 
-            if (actual.lluvia) lluvia?.dibujar(proyeccion, vista, DISTANCIA, actual.alerta, 0.85f)
+            if (actual.lluvia) {
+                val distancia = cine?.distancia ?: DISTANCIA
+                lluvia?.dibujar(proyeccion, vista, distancia, actual.alerta, actual.opacidadLluvia)
+            }
+
+            // Con la cámara libre el villano queda en el centro del mundo, a tamaño fijo
+            if (cine != null) {
+                decorado?.dibujar(proyeccion, vista, actual, tiempo)
+                if (presencia > 0f) {
+                    val escala = ESCALA_CINE * (0.85f + 0.15f * presencia)
+                    val vaiven = 4f * sin(tiempo * 0.9f)
+                    modelo.dibujar(actual, proyeccion, vista, 0f, vaiven, escala, tiempo, presencia, golpe)
+                }
+                // Después del villano, para que su cabeza tape los caracteres de atrás
+                if (actual.archivo > 0f) {
+                    archivo?.dibujar(proyeccion, vista, actual.archivo, actual.corrupcion, tiempo, actual.villanoVisible)
+                }
+                dibujarRobo(actual.actores.robo)
+                // El escudo va al final porque es transparente
+                decorado?.dibujarEscudo(proyeccion, vista, actual, tiempo)
+                return
+            }
             if (presencia <= 0f) return
 
             // Se desplaza la imagen proyectada para ubicar al villano sin cambiar su perspectiva
@@ -144,6 +179,21 @@ class SceneView(context: Context) : GLSurfaceView(context) {
 
             modelo.dibujar(actual, proyeccionVillano, vista, giroX, giroY, escala, tiempo, presencia, golpe)
         }
+
+        /** El carácter 妈 sale del Archivo, se detiene frente al villano y termina en su boca. */
+        private fun dibujarRobo(robo: Float) {
+            if (robo <= 0f || robo >= 0.999f) return
+            val salida = floatArrayOf(1.4f, 0.8f, 0.9f)
+            val frente = floatArrayOf(0f, -0.1f, 1.5f)
+            val dentro = floatArrayOf(0f, -0.55f, 0.5f)
+            val (a, b) = if (robo < 0.6f) salida to frente else frente to dentro
+            val t = if (robo < 0.6f) robo / 0.6f else (robo - 0.6f) / 0.4f
+            val medio = if (robo < 0.6f) 0.24f else 0.24f * (1f - 0.8f * t)
+            archivo?.dibujarSuelto(
+                proyeccion, vista, '妈',
+                a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, medio,
+            )
+        }
     }
 
     private companion object {
@@ -151,5 +201,6 @@ class SceneView(context: Context) : GLSurfaceView(context) {
         const val DISTANCIA = 3f
         const val ALTO_MODELO = 1.78f
         const val ANCHO_MODELO = 1.5f
+        const val ESCALA_CINE = 1.2f
     }
 }
