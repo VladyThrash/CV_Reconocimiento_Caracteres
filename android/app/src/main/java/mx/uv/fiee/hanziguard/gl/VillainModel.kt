@@ -59,6 +59,7 @@ class AnimadorRostro(private val malla: MallaRostro) {
     private val origen = FloatArray(malla.nodos.size)
     private val destino = FloatArray(malla.nodos.size)
     private var progreso = 1f
+    private var duracion = DURACION_TRANSICION
 
     var expresion = Expresion.NEUTRO
         private set
@@ -68,8 +69,9 @@ class AnimadorRostro(private val malla: MallaRostro) {
     }
 
     /** Inicia la transición hacia otra expresión desde la pose actual. */
-    fun cambiar(nueva: Expresion) {
+    fun cambiar(nueva: Expresion, segundos: Float = DURACION_TRANSICION) {
         if (nueva == expresion) return
+        duracion = segundos
         expresion = nueva
         posiciones.copyInto(origen)
         calcular(nueva, destino)
@@ -79,10 +81,24 @@ class AnimadorRostro(private val malla: MallaRostro) {
     /** Avanza la transición. Devuelve true si los nodos se movieron. */
     fun avanzar(segundos: Float): Boolean {
         if (progreso >= 1f) return false
-        progreso = (progreso + segundos / DURACION_TRANSICION).coerceAtMost(1f)
+        progreso = (progreso + segundos / duracion).coerceAtMost(1f)
         val s = progreso * progreso * (3f - 2f * progreso)
         for (i in posiciones.indices) posiciones[i] = origen[i] + (destino[i] - origen[i]) * s
         return true
+    }
+
+    /** Copia la pose actual en [salida] bajando la mandíbula, más cuanto más cerca de la boca. */
+    fun conBoca(apertura: Float, salida: FloatArray) {
+        posiciones.copyInto(salida)
+        val cx = malla.nodos[NODO_BOCA * 3]
+        val cy = malla.nodos[NODO_BOCA * 3 + 1]
+        for (i in 0 until malla.totalNodos) {
+            if (!esMandibula(i)) continue
+            val dx = malla.nodos[i * 3] - cx
+            val dy = malla.nodos[i * 3 + 1] - cy
+            val distancia = sqrt(dx * dx + dy * dy)
+            if (distancia < RADIO_BOCA) salida[i * 3 + 1] -= apertura * (1f - distancia / RADIO_BOCA)
+        }
     }
 
     /** Pose final de una expresión (incluye los rasgos fijos de la máscara). */
@@ -187,6 +203,8 @@ class AnimadorRostro(private val malla: MallaRostro) {
 
     private companion object {
         const val DURACION_TRANSICION = 0.28f
+        const val NODO_BOCA = 16
+        const val RADIO_BOCA = 0.36f
         val LABIO_INFERIOR_INTERNO = intArrayOf(95, 88, 178, 87, 14, 317, 402, 318, 324)
     }
 }

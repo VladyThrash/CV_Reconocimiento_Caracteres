@@ -25,7 +25,7 @@ class CodeRain {
     private val velocidad = FloatArray(COLUMNAS)
     private val texto = Array(COLUMNAS) { IntArray(LARGO) { Random.nextInt(CARACTERES.length) } }
 
-    private val programa = ShaderProgram(VERTICES, FRAGMENTOS)
+    private val programa = ShaderProgram(SPRITE_VERTICES, SPRITE_FRAGMENTOS)
     private val atlas = crearAtlas()
     private val datos = FloatArray(COLUMNAS * LARGO * 6 * PASO)
     private val buffer = bufferDeFlotantes(datos.size)
@@ -176,35 +176,36 @@ class CodeRain {
             intArrayOf(0, 0), intArrayOf(1, 0), intArrayOf(1, 1),
             intArrayOf(0, 0), intArrayOf(1, 1), intArrayOf(0, 1),
         )
-
-        const val VERTICES = """
-            #version 300 es
-            uniform mat4 uProyeccion;
-            in vec3 aPosicion;
-            in vec2 aUV;
-            in vec3 aColor;
-            out vec2 vUV;
-            out vec3 vColor;
-            void main() {
-                gl_Position = uProyeccion * vec4(aPosicion, 1.0);
-                vUV = aUV;
-                vColor = aColor;
-            }
-        """
-
-        const val FRAGMENTOS = """
-            #version 300 es
-            precision mediump float;
-            uniform sampler2D uAtlas;
-            uniform float uOpacidad;
-            in vec2 vUV;
-            in vec3 vColor;
-            out vec4 salida;
-            void main() {
-                float tinta = texture(uAtlas, vUV).a;
-                if (tinta < 0.05) discard;
-                salida = vec4(vColor, tinta * uOpacidad);
-            }
-        """
     }
 }
+
+/** Cuadros texturizados con un atlas de glifos; llegan ya en espacio de vista. */
+internal const val SPRITE_VERTICES = """
+    #version 300 es
+    uniform mat4 uProyeccion;
+    in vec3 aPosicion;
+    in vec2 aUV;
+    in vec3 aColor;
+    out vec2 vUV;
+    out vec3 vColor;
+    void main() {
+        gl_Position = uProyeccion * vec4(aPosicion, 1.0);
+        vUV = aUV;
+        vColor = aColor;
+    }
+"""
+
+internal const val SPRITE_FRAGMENTOS = """
+    #version 300 es
+    precision mediump float;
+    uniform sampler2D uAtlas;
+    uniform float uOpacidad;
+    in vec2 vUV;
+    in vec3 vColor;
+    out vec4 salida;
+    void main() {
+        float tinta = texture(uAtlas, vUV).a;
+        if (tinta < 0.05) discard;
+        salida = vec4(vColor, tinta * uOpacidad);
+    }
+"""
