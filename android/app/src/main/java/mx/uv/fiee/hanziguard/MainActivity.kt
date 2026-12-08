@@ -26,11 +26,12 @@ import mx.uv.fiee.hanziguard.gl.SceneView
 import mx.uv.fiee.hanziguard.ui.PantallaAjustes
 import mx.uv.fiee.hanziguard.ui.PantallaAyuda
 import mx.uv.fiee.hanziguard.ui.PantallaEscaner
+import mx.uv.fiee.hanziguard.ui.PantallaHistoria
 import mx.uv.fiee.hanziguard.ui.PantallaIntruso
 import mx.uv.fiee.hanziguard.ui.PantallaMenu
 import mx.uv.fiee.hanziguard.ui.TemaHanziGuard
 
-private enum class Pantalla { MENU, ESCANER, INTRUSO, AJUSTES, AYUDA }
+private enum class Pantalla { HISTORIA, MENU, ESCANER, INTRUSO, AJUSTES, AYUDA }
 
 class MainActivity : ComponentActivity() {
     private val vm: AppViewModel by viewModels()
@@ -58,10 +59,15 @@ private fun Aplicacion(vm: AppViewModel, alSalir: () -> Unit) {
         onDispose { dueno.lifecycle.removeObserver(observador) }
     }
 
-    var pantalla by rememberSaveable { mutableStateOf(Pantalla.MENU) }
+    // La app abre con la historia; "Salir" lleva al menú
+    var pantalla by rememberSaveable { mutableStateOf(Pantalla.HISTORIA) }
     // A dónde regresar desde Ajustes (menú o escáner)
     var origenAjustes by rememberSaveable { mutableStateOf(Pantalla.MENU) }
     val menu = { pantalla = Pantalla.MENU }
+    val jugar = {
+        vm.reiniciar()
+        pantalla = Pantalla.ESCANER
+    }
     fun abrirAjustes(desde: Pantalla) {
         origenAjustes = desde
         pantalla = Pantalla.AJUSTES
@@ -70,12 +76,14 @@ private fun Aplicacion(vm: AppViewModel, alSalir: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { vistaGl }, modifier = Modifier.fillMaxSize())
         when (pantalla) {
+            Pantalla.HISTORIA -> {
+                BackHandler(onBack = menu)
+                PantallaHistoria(vistaGl, alTerminar = jugar, alSalir = menu)
+            }
             Pantalla.MENU -> PantallaMenu(
                 vistaGl,
-                alEscanear = {
-                    vm.reiniciar()
-                    pantalla = Pantalla.ESCANER
-                },
+                alHistoria = { pantalla = Pantalla.HISTORIA },
+                alEscanear = jugar,
                 alVerIntruso = { pantalla = Pantalla.INTRUSO },
                 alAjustes = { abrirAjustes(Pantalla.MENU) },
                 alAyuda = { pantalla = Pantalla.AYUDA },
