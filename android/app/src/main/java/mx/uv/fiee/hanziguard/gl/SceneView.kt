@@ -21,6 +21,10 @@ class SceneView(context: Context) : GLSurfaceView(context) {
     @Volatile
     var escena = Escena()
 
+    /** Segundos transcurridos del dibujo de trazos; cambia en cada cuadro sin rehacer la escena. */
+    @Volatile
+    var segundoDibujo = 0f
+
     /** Tamaño de la imagen de la cámara ya orientada, para recortarla sin deformarla. */
     @Volatile
     var tamanoImagen: Pair<Int, Int> = 0 to 0
@@ -47,6 +51,7 @@ class SceneView(context: Context) : GLSurfaceView(context) {
         private var villano: VillainRenderer? = null
         private var lluvia: CodeRain? = null
         private var archivo: ArchivoCaracteres? = null
+        private var trazos: TrazosRenderer? = null
         private var decorado: Decorado? = null
 
         private var ancho = 1
@@ -68,6 +73,7 @@ class SceneView(context: Context) : GLSurfaceView(context) {
             villano = VillainRenderer(context)
             lluvia = CodeRain()
             archivo = ArchivoCaracteres()
+            trazos = TrazosRenderer()
             decorado = Decorado()
             camara.alLlegarCuadro {}
             principal.post {
@@ -107,6 +113,7 @@ class SceneView(context: Context) : GLSurfaceView(context) {
                 }
             }
             GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT)
+            actual.dibujo?.let { trazos?.dibujar(it, segundoDibujo, tiempo, ancho, alto) }
 
             // Materialización y desvanecimiento del villano
             val objetivo = if (actual.villanoVisible) 1f else 0f

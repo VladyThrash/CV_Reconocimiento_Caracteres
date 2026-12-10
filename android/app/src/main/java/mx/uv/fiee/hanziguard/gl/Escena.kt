@@ -91,6 +91,8 @@ data class Escena(
     val duracionGesto: Float = 0.28f,
     /** Detiene todas las animaciones (pausa de la cinemática). */
     val congelada: Boolean = false,
+    /** Modelo 3D del carácter escaneado; el avance lo marca [SceneView.segundoDibujo]. */
+    val dibujo: DibujoEscena? = null,
     val actores: Actores = Actores(),
     /** Cuánto abre la boca el villano al hablar. */
     val boca: Float = 0f,

@@ -73,18 +73,26 @@ class MotorPartida(private val azar: Random = Random.Default) {
         esperaIntrusion = 12f
     }
 
-    /** @param reconocimientoDisponible true si el servidor responde y tiene el modelo cargado. */
-    fun avanzar(segundos: Float, reconocimientoDisponible: Boolean) {
+    /**
+     * @param reconocimientoDisponible true si el servidor responde y tiene el modelo cargado.
+     * @param enEspera true mientras se muestra un carácter en 3D: no puede empezar una intrusión.
+     */
+    fun avanzar(segundos: Float, reconocimientoDisponible: Boolean, enEspera: Boolean = false) {
         when (estado.fase) {
             Fase.VIGILANCIA -> {
                 estado = estado.copy(cortafuegos = (estado.cortafuegos + RECUPERACION * segundos).coerceAtMost(100f))
-                if (!intrusionesActivas) return
+                if (!intrusionesActivas || enEspera) return
                 esperaIntrusion -= segundos
                 if (esperaIntrusion <= 0f) iniciarIntrusion(reconocimientoDisponible)
             }
             Fase.INTRUSION -> avanzarIntrusion(segundos, reconocimientoDisponible)
             Fase.VICTORIA, Fase.DERROTA -> Unit
         }
+    }
+
+    /** Da un respiro antes de la siguiente intrusión, sin adelantarla. */
+    fun asegurarEspera(minimo: Float) {
+        esperaIntrusion = maxOf(esperaIntrusion, minimo)
     }
 
     fun iniciarIntrusion(reconocimientoDisponible: Boolean) {
