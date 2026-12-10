@@ -14,9 +14,9 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app import crear_app  # noqa: E402
-from pipeline_produccion import PROFILES, crop_and_center_character, extract_clean_ink  # noqa: E402
-from trazo import caja_de_componentes  # noqa: E402
+from app import crear_app  
+from pipeline_produccion import PROFILES, crop_and_center_character, extract_clean_ink 
+from trazo import caja_de_componentes 
 
 
 def hoja_con_caracter(lado: int = 600) -> np.ndarray:

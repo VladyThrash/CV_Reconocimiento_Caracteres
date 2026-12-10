@@ -1,21 +1,4 @@
 /* ============================================================================
-   GC_Rostro Fase 2 - Hacker (mascara de Anonymous) a partir de mi rostro
-
-   Que hace el programa
-   - Dibuja mi malla (478 nodos, 917 triangulos) en 3D con textura (BMP),
-     iluminacion y Z-buffer.
-   - Dos ventanas:
-       OBSERVADOR : se ve la escena desde afuera y el LENTE (piramide del frustum).
-       FRUSTUM    : lo que ve el lente (glFrustum, perspectiva).
-     Al mover el raton en el observador se mueve el lente y cambia el angulo
-     con el que se ve el rostro en la ventana FRUSTUM.
-   - 6 expresiones (cambian la posicion de los nodos) + rasgos de la mascara
-     de Anonymous (sonrisa fija, nariz puntiaguda, pomulos, barbilla) que NO
-     cambian la silueta.
-   - La mascara, la capucha negra y los detalles (cejas, bigote, perilla, ojos)
-     estan pintados en la textura BMP. La nuca cerrada toma el color de la
-     capucha, y el fondo verde de la ventana Frustum recuerda al codigo "Matrix".
-
    CONTROLES
      1..6        Expresiones: 1 Neutro, 2 Feliz, 3 Enojado, 4 Triste, 5 Locura, 6 Malicia
      Flechas     Rotar en X / Y         RePag / AvPag   Rotar en Z
@@ -1041,7 +1024,7 @@ void mouse_libre(int x, int y) {
 }
 
 // =========================================================================
-// LLUVIA DE CODIGO (fondo de la ventana Frustum, estilo "Matrix")
+// LLUVIA DE CODIGO (estilo "Matrix")
 // Cada columna es una hilera de caracteres que cae. Las columnas se reparten en
 // un circulo alrededor del rostro, asi siempre hay lluvia detras sin importar
 // hacia donde mire el lente. Los caracteres estan en el mundo (3D): la cabeza
@@ -1052,7 +1035,7 @@ void mouse_libre(int x, int y) {
 const char caracteres_lluvia[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&*<>/|=+";
 
 float lluvia_x[COLUMNAS_LLUVIA], lluvia_z[COLUMNAS_LLUVIA];   // donde esta la columna
-float lluvia_y[COLUMNAS_LLUVIA];                               // altura del caracter de abajo (la "cabeza" de la hilera)
+float lluvia_y[COLUMNAS_LLUVIA];                               // altura del caracter de abajo
 float lluvia_vel[COLUMNAS_LLUVIA];                             // velocidad de caida
 char  lluvia_txt[COLUMNAS_LLUVIA][LARGO_COLA];                 // los caracteres de la hilera
 

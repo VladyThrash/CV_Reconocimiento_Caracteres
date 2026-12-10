@@ -12,8 +12,8 @@ import numpy as np
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR / "modelo"))
 
-from pipeline_produccion import preprocess_for_yolo  # noqa: E402
-from trazo import localizar_trazo  # noqa: E402
+from pipeline_produccion import preprocess_for_yolo  
+from trazo import localizar_trazo  
 
 
 class ImagenInvalida(ValueError):
@@ -26,7 +26,7 @@ class Reconocedor:
         self.error: str | None = None
         self._motor = None
         self._fecha_fallida: float | None = None
-        self._candado = threading.Lock()  # YOLO no es seguro entre hilos
+        self._candado = threading.Lock() 
         self.cargar_si_hace_falta()
 
     @property

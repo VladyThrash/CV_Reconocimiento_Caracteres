@@ -35,8 +35,8 @@ data/
 
 ```bash
 cd data
-python 01_extraer_y_generar_yolo.py
-python 02_crear_dataset_cls.py
+python extraer_generar_dataset.py
+python crear_dataset_cls.py
 ```
 
 Al finalizar, la ruta `data/dataset_cls/` quedará lista para alimentar los scripts de entrenamiento en `train/`.
