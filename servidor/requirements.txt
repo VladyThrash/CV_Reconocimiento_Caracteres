@@ -7,6 +7,9 @@ PyYAML==6.0.4
 fastapi==0.165.0
 uvicorn[standard]==0.55.0
 
+# Fichas de caracteres (MongoDB; ver ../base_datos)
+pymongo==4.20.2
+
 # Pruebas
 pytest==9.2.0
 httpx==0.29.0
