@@ -69,6 +69,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import mx.uv.fiee.hanziguard.AppViewModel
 import mx.uv.fiee.hanziguard.Conexion
+import mx.uv.fiee.hanziguard.ConsultaFicha
+import mx.uv.fiee.hanziguard.DibujoTrazos
 import mx.uv.fiee.hanziguard.EstadoEscaneo
 import mx.uv.fiee.hanziguard.camera.AnalizadorCuadros
 import mx.uv.fiee.hanziguard.camera.ControladorCamara
@@ -76,10 +78,12 @@ import mx.uv.fiee.hanziguard.camera.Rectangulo
 import mx.uv.fiee.hanziguard.game.EstadoPartida
 import mx.uv.fiee.hanziguard.game.Fase
 import mx.uv.fiee.hanziguard.game.Suceso
+import mx.uv.fiee.hanziguard.gl.DibujoEscena
 import mx.uv.fiee.hanziguard.gl.Escena
 import mx.uv.fiee.hanziguard.gl.EstiloVillano
 import mx.uv.fiee.hanziguard.gl.Expresion
 import mx.uv.fiee.hanziguard.gl.SceneView
+import mx.uv.fiee.hanziguard.net.Parte
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -159,6 +163,7 @@ private fun Visor(
     val escaneo by vm.escaneo.collectAsStateWithLifecycle()
     val pausa by vm.pausa.collectAsStateWithLifecycle()
     val ajustes by vm.ajustes.collectAsStateWithLifecycle()
+    val dibujo by vm.dibujo.collectAsStateWithLifecycle()
     val terminada = partida.fase == Fase.VICTORIA || partida.fase == Fase.DERROTA
 
     var linterna by remember { mutableStateOf(false) }
@@ -202,13 +207,32 @@ private fun Visor(
             }
         }
     }
+    // Reloj del dibujo de trazos: avanza en cada cuadro
+    val dibujando = dibujo != null
+    LaunchedEffect(dueno, dibujando) {
+        if (!dibujando) return@LaunchedEffect
+        dueno.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            var anterior = withFrameNanos { it }
+            while (true) {
+                val ahora = withFrameNanos { it }
+                vm.avanzarDibujo(((ahora - anterior) / 1e9f).coerceAtMost(0.1f))
+                vistaGl.segundoDibujo = vm.segundoDibujo
+                anterior = ahora
+            }
+        }
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { if (!terminada) vm.pausar(true) }
-    BackHandler { if (pausa || terminada) alSalir() else vm.pausar(true) }
+    BackHandler {
+        when {
+            pausa || terminada -> alSalir()
+            dibujando -> vm.cerrarDibujo()
+            else -> vm.pausar(true)
+        }
+    }
 
     val aviso = useAvisoTemporal(partida)
     Vibraciones(partida, ajustes.vibracion)
     val escena = escenaDelEscaner(partida, aviso)
-    SideEffect { vistaGl.escena = escena }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val densidad = LocalDensity.current
@@ -218,9 +242,13 @@ private fun Visor(
         val izquierda = (ancho - lado) / 2f
         val arriba = alto * CENTRO_RETICULA_Y - lado / 2f
         val activa = !pausa && !terminada
+        val modelo = dibujo?.let { DibujoEscena(it.geometria, 1f - 2f * CENTRO_RETICULA_Y, lado / alto) }
 
         SideEffect {
-            vm.region = if (!activa) null else AnalizadorCuadros.SolicitudRegion(
+            vistaGl.segundoDibujo = vm.segundoDibujo
+            vistaGl.escena = escena.copy(dibujo = modelo)
+            // Con el modelo en pantalla no se escanea: cambiaría la ficha a mitad del dibujo
+            vm.region = if (!activa || dibujando) null else AnalizadorCuadros.SolicitudRegion(
                 Rectangulo(izquierda / ancho, arriba / alto, lado / ancho, lado / alto), ancho, alto,
             )
         }
@@ -228,7 +256,7 @@ private fun Visor(
         val alerta = partida.fase == Fase.INTRUSION
         val acento = if (alerta) Colores.Carmesi else Colores.Cian
         LineasEscaneo(acento, Modifier.fillMaxSize())
-        if (activa) Reticula(izquierda, arriba, lado, escaneo, partida, acento)
+        if (activa && !dibujando) Reticula(izquierda, arriba, lado, escaneo, partida, acento)
         // Sombra superior: mantiene legible el visor sobre papel blanco o escenas claras
         Box(
             Modifier.fillMaxWidth().height(150.dp)
@@ -252,6 +280,10 @@ private fun Visor(
             aviso?.let { TextoAviso(it) }
         }
 
+        dibujo?.let {
+            RotuloTrazos(it, Modifier.fillMaxWidth().offset(y = with(densidad) { arriba.toDp() } - 30.dp))
+        }
+
         // Panel inferior: ocupa lo que queda debajo de la retícula
         val altoInferior = with(densidad) { (alto - arriba - lado).toDp() }
         if (!terminada) Column(
@@ -263,13 +295,22 @@ private fun Visor(
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.Bottom,
         ) {
-            if (alerta) PanelObjetivo(partida, escaneo)
-            else PanelLectura(escaneo, errorCamara, alAjustes, alPedirRedLocal)
+            val consulta = escaneo.consulta
+            when {
+                alerta -> PanelObjetivo(partida, escaneo)
+                dibujando && consulta != null -> PanelNeon(Modifier.fillMaxWidth()) { PanelFicha(consulta, null, null) }
+                else -> PanelLectura(escaneo, errorCamara, alAjustes, alPedirRedLocal, vm::verTrazos)
+            }
             Spacer(Modifier.height(8.dp))
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             ) {
+                if (dibujando) {
+                    Chip("↻ Repetir", false, vm::repetirDibujo, color = acento)
+                    Chip("✕ Cerrar", false, vm::cerrarDibujo, color = acento)
+                    return@Row
+                }
                 Chip("Trazo: ${ajustes.modo.etiqueta}", false, {
                     val modos = mx.uv.fiee.hanziguard.ModoTrazo.entries
                     vm.cambiarAjustes(ajustes.copy(modo = modos[(ajustes.modo.ordinal + 1) % modos.size]))
@@ -515,6 +556,12 @@ private fun PanelObjetivo(partida: EstadoPartida, escaneo: EstadoEscaneo) {
                     if (leido == null) "Lectura: —" else "Lectura: $leido",
                     color = if (leido == objetivo.caracter) Colores.Verde else Colores.Tenue, tamano = 12,
                 )
+                escaneo.consulta?.ficha?.takeIf { it.caracter == leido }?.let {
+                    TextoHud(
+                        "${it.pinyin.firstOrNull() ?: ""} · ${it.significado ?: ""}",
+                        color = Colores.Tenue, tamano = 11, lineas = 1,
+                    )
+                }
             }
             TextoHud("${kotlin.math.ceil(partida.tiempoRestante).toInt()}s", color = Colores.Carmesi, tamano = 22, negrita = true)
         }
@@ -530,17 +577,36 @@ private fun PanelObjetivo(partida: EstadoPartida, escaneo: EstadoEscaneo) {
     }
 }
 
+/** Número del trazo que se está escribiendo, sobre el modelo. */
+@Composable
+private fun RotuloTrazos(dibujo: DibujoTrazos, modifier: Modifier) {
+    val total = dibujo.geometria.trazos.size
+    TextoHud(
+        if (dibujo.terminado) "COMPLETO · $total ${if (total == 1) "TRAZO" else "TRAZOS"}"
+        else "TRAZO ${dibujo.trazo + 1} DE $total",
+        modifier, color = if (dibujo.terminado) Colores.Verde else Colores.Ambar,
+        tamano = 14, negrita = true, centrado = true,
+    )
+}
+
 @Composable
 private fun PanelLectura(
     escaneo: EstadoEscaneo,
     errorCamara: String?,
     alAjustes: () -> Unit,
     alPedirRedLocal: (() -> Unit)?,
+    alVerTrazos: () -> Unit,
 ) {
     val r = escaneo.ultimo
     val principal = r?.principal
+    // La ficha se mantiene al retirar la cámara y cede el panel cuando se lee otro carácter
+    val consulta = escaneo.consulta?.takeIf {
+        errorCamara == null && escaneo.conexion != Conexion.SIN_CONEXION &&
+            (principal == null || principal.caracter == it.caracter)
+    }
     PanelNeon(Modifier.fillMaxWidth()) {
         when {
+            consulta != null -> PanelFicha(consulta, principal?.confianza, r?.vistaModelo, alVerTrazos)
             errorCamara != null -> TextoHud(errorCamara, color = Colores.Carmesi)
             escaneo.conexion == Conexion.SIN_CONEXION -> {
                 TextoHud("Sin conexión con el servidor de reconocimiento.", color = Colores.Carmesi, negrita = true)
@@ -592,6 +658,61 @@ private fun PanelLectura(
             }
         }
     }
+}
+
+/** Pronunciación, significado y composición del carácter fijado. */
+@Composable
+private fun PanelFicha(
+    consulta: ConsultaFicha,
+    confianza: Float?,
+    vistaModelo: String?,
+    alVerTrazos: (() -> Unit)? = null,
+) {
+    val ficha = consulta.ficha
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TextoHud(consulta.caracter, tamano = 46, negrita = true)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            val porcentaje = confianza?.let { " · ${(it * 100).toInt()}%" } ?: ""
+            TextoHud("OBJETIVO FIJADO$porcentaje", color = Colores.Verde, tamano = 11, negrita = true)
+            when {
+                ficha != null -> TextoHud(
+                    ficha.pinyin.joinToString(", ").ifEmpty { "sin pinyin" },
+                    color = Colores.Cian, tamano = 20, negrita = true, lineas = 1,
+                )
+                consulta.mensaje != null -> TextoHud(consulta.mensaje, color = Colores.Ambar, tamano = 12)
+                else -> TextoHud("Consultando el archivo…", color = Colores.Tenue, tamano = 12)
+            }
+        }
+        if (ficha != null && alVerTrazos != null) {
+            Chip("▶ 3D", false, alVerTrazos, color = Colores.Cian)
+            Spacer(Modifier.width(8.dp))
+        }
+        VistaDelModelo(vistaModelo)
+    }
+    if (ficha == null) return
+    TextoHud(ficha.significado ?: "Sin significado registrado.", tamano = 15, negrita = true, lineas = 2)
+    when {
+        ficha.idioma == "en" -> TextoHud("En inglés: aún sin traducción.", color = Colores.Tenue, tamano = 10)
+        ficha.sinRevisar -> TextoHud("Traducción automática, sin revisar.", color = Colores.Tenue, tamano = 10)
+    }
+    ficha.radical?.let {
+        TextoHud("Radical ${describir(it)}", color = Colores.Tenue, tamano = 12, lineas = 1)
+    }
+    // Repetir el radical como única parte no aporta nada
+    if (ficha.componentes.isNotEmpty() && ficha.componentes.map { it.caracter } != listOf(ficha.radical?.caracter)) {
+        TextoHud(
+            "Partes: " + ficha.componentes.joinToString(" + ") { describir(it) },
+            color = Colores.Tenue, tamano = 12, lineas = 2,
+        )
+    }
+}
+
+/** "女 nǚ (mujer)"; del significado solo la primera acepción, para que quepa. */
+private fun describir(parte: Parte): String {
+    val lectura = parte.pinyin.firstOrNull()?.let { " $it" } ?: ""
+    val sentido = parte.significado?.split(';', ',')?.first()?.trim()?.let { " ($it)" } ?: ""
+    return parte.caracter + lectura + sentido
 }
 
 /** Imagen preprocesada que recibe el modelo; ayuda a entender sus lecturas. */
