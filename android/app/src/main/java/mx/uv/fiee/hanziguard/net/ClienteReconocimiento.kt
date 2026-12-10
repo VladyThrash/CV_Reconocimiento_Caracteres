@@ -34,6 +34,26 @@ class ClienteReconocimiento {
         return Reconocimiento.desdeJson(ejecutar(peticion))
     }
 
+    /** Devuelve null si el diccionario no tiene ese carácter. */
+    @Throws(IOException::class)
+    fun ficha(servidor: String, caracter: String): Ficha? =
+        consultarBase(servidor, "caracter", caracter)?.let(Ficha::desdeJson)
+
+    /** Devuelve null si no hay orden de trazos para ese carácter. */
+    @Throws(IOException::class)
+    fun trazos(servidor: String, caracter: String): Trazos? =
+        consultarBase(servidor, "trazos", caracter)?.let(Trazos::desdeJson)
+
+    private fun consultarBase(servidor: String, recurso: String, caracter: String): String? {
+        val url = ruta(servidor, recurso).newBuilder().addPathSegment(caracter).build()
+        http.newCall(Request.Builder().url(url).build()).execute().use { respuesta ->
+            if (respuesta.code == 404) return null
+            if (respuesta.code == 503) throw IOException("La base de datos no está disponible")
+            if (!respuesta.isSuccessful) throw IOException("El servidor respondió ${respuesta.code}")
+            return respuesta.body.string()
+        }
+    }
+
     private fun ejecutar(peticion: Request): String =
         http.newCall(peticion).execute().use { respuesta ->
             if (!respuesta.isSuccessful) throw IOException("El servidor respondió ${respuesta.code}")

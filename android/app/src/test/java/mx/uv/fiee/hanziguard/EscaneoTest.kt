@@ -5,6 +5,7 @@ import mx.uv.fiee.hanziguard.camera.Rectangulo
 import mx.uv.fiee.hanziguard.camera.RegionPixeles
 import mx.uv.fiee.hanziguard.game.Estabilizador
 import mx.uv.fiee.hanziguard.net.ClienteReconocimiento
+import mx.uv.fiee.hanziguard.net.Ficha
 import mx.uv.fiee.hanziguard.net.Reconocimiento
 import mx.uv.fiee.hanziguard.net.Salud
 import org.junit.Assert.assertEquals
@@ -81,5 +82,18 @@ class EscaneoTest {
         assertEquals("https://ejemplo.mx", ClienteReconocimiento.normalizar("https://ejemplo.mx"))
         assertNull(ClienteReconocimiento.normalizar(""))
         assertNull(ClienteReconocimiento.normalizar("ftp://x"))
+    }
+
+    @Test
+    fun `lee la ficha de un caracter`() {
+        val f = Ficha.desdeJson(
+            """{"caracter":"好","pinyin":["hǎo"],"significado":"bueno, bien","idioma":"es","sin_revisar":true,
+               "radical":{"caracter":"女","pinyin":["nǚ"],"significado":"mujer","idioma":"es"},
+               "componentes":[{"caracter":"子","pinyin":[],"significado":null,"idioma":null}]}""",
+        )
+        assertEquals(listOf("hǎo"), f.pinyin)
+        assertEquals("mujer", f.radical?.significado)
+        assertNull(f.componentes.single().significado)
+        assertEquals(true, f.sinRevisar)
     }
 }

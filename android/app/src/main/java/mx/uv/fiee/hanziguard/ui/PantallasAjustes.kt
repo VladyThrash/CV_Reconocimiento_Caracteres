@@ -179,7 +179,9 @@ fun PantallaAyuda(vistaGl: SceneView, alSalir: () -> Unit) {
                 "escritura a mano: funciona mejor con pluma o plumón oscuro sobre papel blanco y buena luz.",
             "2 · DECODIFICAR" to
                 "La caja marca el trazo detectado. Cuando la lectura se repite con suficiente confianza, " +
-                "el objetivo queda fijado y verás el carácter, sus alternativas y la imagen que analiza el modelo.",
+                "el objetivo queda fijado y verás su ficha: pinyin, significado, radical y partes, junto a la " +
+                "imagen que analiza el modelo. Después el carácter aparece en 3D y se escribe trazo a trazo; mientras " +
+                "tanto no hay intrusiones. La ficha y los trazos necesitan la base de datos encendida.",
             "3 · CONTRAATACAR" to
                 "El Intruso Virtual secuestra el visor de vez en cuando y exige un carácter. Escríbelo o búscalo " +
                 "y escanéalo antes de que acabe el tiempo. Tres parches correctos lo neutralizan.",

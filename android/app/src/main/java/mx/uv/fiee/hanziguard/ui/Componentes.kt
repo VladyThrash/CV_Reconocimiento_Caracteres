@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -71,6 +72,7 @@ fun TextoHud(
     tamano: Int = 13,
     negrita: Boolean = false,
     centrado: Boolean = false,
+    lineas: Int = Int.MAX_VALUE,
 ) {
     Text(
         text = texto,
@@ -81,6 +83,8 @@ fun TextoHud(
         fontFamily = FontFamily.Monospace,
         fontWeight = if (negrita) FontWeight.Bold else FontWeight.Normal,
         textAlign = if (centrado) TextAlign.Center else TextAlign.Start,
+        maxLines = lineas,
+        overflow = TextOverflow.Ellipsis,
     )
 }
 
