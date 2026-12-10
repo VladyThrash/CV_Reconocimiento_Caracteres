@@ -1,0 +1,19 @@
+# MongoDB de HanziGuard. Las contraseñas salen de .env (lo genera preparar.py).
+name: hanziguard
+
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: hanziguard-mongo
+    restart: unless-stopped
+    ports:
+      # Solo accesible desde esta computadora; el teléfono habla con el servidor FastAPI, no con la base
+      - "127.0.0.1:27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: hg_admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ADMIN_PASSWORD:?Ejecuta primero iniciar_base.ps1}
+    volumes:
+      - datos:/data/db
+
+volumes:
+  datos:

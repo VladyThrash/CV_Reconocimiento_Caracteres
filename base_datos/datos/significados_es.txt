@@ -1,0 +1,558 @@
+# Significados en español de caracteres frecuentes, radicales y componentes: carácter|significado
+# Traducción generada con IA (Claude) y SIN REVISAR. Se cargan marcados como "automatica".
+# Para fijar una corrección en la base, cambia el documento y pon traduccion = "revisada".
+人|persona
+大|grande
+中|centro, medio; China
+山|montaña
+水|agua
+火|fuego
+口|boca; abertura
+木|árbol, madera
+日|sol; día
+月|luna; mes
+天|cielo; día
+我|yo
+你|tú
+好|bueno, bien
+一|uno
+二|dos
+三|tres
+四|cuatro
+五|cinco
+六|seis
+七|siete
+八|ocho
+九|nueve
+十|diez
+百|cien
+千|mil
+万|diez mil
+零|cero
+两|dos (ante clasificador); ambos
+几|cuántos; unos pocos; mesita
+半|medio, mitad
+个|(clasificador general); individual
+的|(partícula posesiva o atributiva)
+是|ser; sí, correcto
+不|no
+了|(partícula de acción completada o cambio)
+在|en; estar en
+他|él
+她|ella
+它|ello (cosas y animales)
+们|(plural para personas)
+这|este, esto
+那|ese, aquel
+哪|cuál; dónde
+谁|quién
+什|qué (en 什么)
+么|(sufijo en 什么, 怎么)
+怎|cómo
+为|por, para; ser, hacer
+因|causa; porque
+所|lugar; (partícula nominalizadora)
+以|con, mediante; para
+可|poder, ser posible
+能|poder, ser capaz; energía
+会|saber hacer; reunión; (futuro)
+要|querer; necesitar; importante
+想|pensar; querer; extrañar
+有|tener; haber
+没|no (tener); sin
+无|sin, nada
+和|y; armonía
+与|y, con; dar
+或|o; quizá
+但|pero
+也|también
+都|todos; ya
+就|entonces; justo; acercarse
+还|todavía, además; devolver
+又|otra vez; mano derecha (radical)
+再|de nuevo; luego
+很|muy
+太|demasiado
+最|el más
+更|todavía más
+只|solo; (clasificador de animales)
+从|desde; seguir
+到|llegar; hasta
+对|correcto; hacia, respecto a
+把|agarrar; (marca de objeto directo)
+被|(marca de voz pasiva); colcha
+给|dar; para
+让|dejar, permitir; ceder
+向|hacia, dirección
+上|arriba, encima; subir
+下|abajo, debajo; bajar
+左|izquierda
+右|derecha
+前|delante; antes
+后|detrás; después; reina
+里|dentro; medida china (500 m)
+外|fuera, exterior
+内|interior
+东|este (punto cardinal)
+西|oeste
+南|sur
+北|norte
+间|entre; habitación
+边|lado, borde
+旁|al lado
+来|venir
+去|ir
+出|salir
+入|entrar
+进|avanzar, entrar
+回|regresar; vez
+过|pasar; (experiencia pasada)
+起|levantarse; comenzar
+走|caminar, irse
+跑|correr
+飞|volar
+坐|sentarse; viajar en
+站|estar de pie; estación
+立|estar de pie; establecer
+行|caminar; estar bien; fila (háng)
+开|abrir; encender; manejar
+关|cerrar; apagar; paso fronterizo
+看|mirar, ver; leer
+见|ver; encontrarse
+听|escuchar
+说|hablar, decir
+话|palabra, habla
+言|palabra, lenguaje
+语|idioma
+读|leer en voz alta; estudiar
+写|escribir
+书|libro; escritura
+画|pintar; dibujo
+字|carácter, letra
+文|escritura; cultura, literatura
+学|estudiar; escuela, ciencia
+习|practicar; costumbre
+教|enseñar; religión
+校|escuela
+师|maestro
+生|nacer; vida; crudo
+先|primero, antes
+老|viejo; prefijo de respeto
+少|poco; joven (shào)
+小|pequeño
+多|mucho, muchos
+长|largo; crecer, jefe (zhǎng)
+短|corto
+高|alto
+低|bajo
+远|lejos
+近|cerca
+新|nuevo
+旧|antiguo, usado
+快|rápido; alegre
+慢|lento
+早|temprano; mañana
+晚|tarde, noche
+冷|frío
+热|caliente
+美|bello
+丑|feo; segunda rama terrestre
+真|verdadero
+假|falso; vacaciones (jià)
+正|recto, correcto
+反|opuesto; contra
+难|difícil; desastre (nàn)
+易|fácil; cambio
+同|igual, mismo
+异|distinto, extraño
+全|completo, todo
+空|vacío; cielo; tiempo libre (kòng)
+满|lleno; satisfecho
+重|pesado, importante; repetir (chóng)
+轻|ligero
+强|fuerte
+弱|débil
+明|brillante; claro
+暗|oscuro; secreto
+白|blanco; claro
+黑|negro
+红|rojo
+黄|amarillo
+蓝|azul
+绿|verde
+青|verde azulado; joven
+紫|morado
+色|color; aspecto
+光|luz; solamente
+电|electricidad
+风|viento; estilo
+雨|lluvia
+雪|nieve
+云|nube
+雷|trueno
+气|aire, gas; ánimo
+地|tierra, suelo; (partícula adverbial)
+土|tierra, suelo
+石|piedra
+金|oro; metal
+银|plata
+铁|hierro
+田|campo de cultivo
+林|bosque
+森|bosque denso
+花|flor; gastar
+草|hierba
+树|árbol
+叶|hoja
+果|fruta; resultado
+米|arroz crudo; metro
+饭|comida; arroz cocido
+菜|verdura; platillo
+肉|carne
+鱼|pez, pescado
+鸟|pájaro
+马|caballo
+牛|vaca, buey
+羊|oveja, cabra
+狗|perro
+犬|perro (literario)
+猫|gato
+猪|cerdo
+鸡|pollo, gallina
+龙|dragón
+虎|tigre
+虫|insecto
+兽|bestia
+羽|pluma de ave
+毛|pelo, vello
+皮|piel, cuero
+骨|hueso
+血|sangre
+心|corazón; mente
+手|mano
+足|pie; suficiente
+目|ojo; objetivo
+耳|oreja
+鼻|nariz
+舌|lengua
+齿|diente
+牙|diente, colmillo
+头|cabeza; extremo
+面|cara; superficie; fideos
+身|cuerpo; uno mismo
+体|cuerpo; forma
+脚|pie
+首|cabeza; primero
+眼|ojo
+发|enviar, emitir; cabello (fà)
+家|hogar, familia; especialista
+国|país
+城|ciudad; muralla
+市|mercado; ciudad
+村|aldea
+京|capital
+门|puerta
+户|puerta; hogar
+窗|ventana
+房|casa, habitación
+室|cuarto, sala
+屋|casa, cuarto
+楼|edificio, piso
+路|camino
+道|camino; principio, el Tao
+桥|puente
+车|vehículo, carro
+船|barco
+机|máquina; oportunidad
+器|aparato, utensilio
+刀|cuchillo
+力|fuerza
+弓|arco
+矢|flecha
+戈|alabarda (arma antigua)
+斤|hacha; medio kilo
+工|trabajo, obrero
+作|hacer; obra
+用|usar
+功|logro, mérito
+事|asunto, cosa
+物|cosa, objeto
+父|padre
+母|madre
+爸|papá
+妈|mamá
+儿|hijo, niño; piernas (radical)
+子|hijo; sufijo nominal
+女|mujer
+男|hombre
+兄|hermano mayor
+弟|hermano menor
+姐|hermana mayor
+妹|hermana menor
+哥|hermano mayor
+友|amigo
+朋|amigo, compañero
+客|invitado, cliente
+主|dueño; principal
+王|rey
+民|pueblo
+夫|hombre, esposo
+妻|esposa
+孩|niño
+童|niño
+名|nombre; fama
+姓|apellido
+年|año
+时|tiempo; hora
+分|dividir; minuto; parte
+秒|segundo
+点|punto; en punto; un poco
+今|ahora, actual
+昨|ayer
+春|primavera
+夏|verano
+秋|otoño
+冬|invierno
+夜|noche
+星|estrella
+期|periodo; esperar
+周|semana; alrededor
+古|antiguo
+现|actual; aparecer
+久|mucho tiempo
+始|comenzar
+终|final
+知|saber
+识|conocer, reconocer
+记|recordar; anotar
+忘|olvidar
+忆|recordar
+思|pensar
+意|idea, intención
+情|sentimiento; situación
+感|sentir
+爱|amar, amor
+恨|odiar
+喜|alegría; gustar
+欢|alegre
+乐|alegre (lè); música (yuè)
+怒|enojo
+哀|pena
+怕|temer
+忙|ocupado
+安|paz, seguro
+平|plano; pacífico
+定|fijar, decidir
+静|quieto, silencio
+动|mover
+活|vivir; vivo; trabajo
+死|morir
+病|enfermedad
+医|médico; curar
+药|medicina
+食|comer; alimento
+吃|comer
+喝|beber
+饮|beber; bebida
+酒|vino, licor
+茶|té
+汤|sopa; agua caliente
+盐|sal
+糖|azúcar
+衣|ropa
+服|ropa; servir
+穿|vestir; atravesar
+住|vivir en; detenerse
+睡|dormir
+觉|sentir (jué); sueño (jiào)
+梦|sueño
+笑|reír
+哭|llorar
+叫|llamar; gritar
+问|preguntar
+答|responder
+请|por favor; invitar
+谢|agradecer
+送|enviar, regalar
+收|recibir, recoger
+买|comprar
+卖|vender
+钱|dinero
+价|precio
+贵|caro; noble
+便|conveniente; barato (pián)
+打|golpear; hacer
+拉|jalar
+推|empujar
+拿|tomar, coger
+放|poner, soltar
+找|buscar
+得|obtener; (partícula de complemento)
+失|perder
+取|tomar, obtener
+受|recibir, sufrir
+交|entregar; cruzar
+合|juntar, unir
+成|lograr, convertirse
+变|cambiar
+化|transformar
+改|corregir, modificar
+建|construir
+设|establecer
+造|fabricar
+守|guardar, defender
+护|proteger
+防|prevenir, defender
+卫|defender, custodiar
+攻|atacar
+战|guerra, combate
+斗|lucha
+胜|vencer
+败|derrota, fracasar
+敌|enemigo
+兵|soldado
+军|ejército
+法|ley; método
+网|red
+络|red; enlazar
+密|denso; secreto
+码|código, número
+数|número; contar (shǔ)
+据|según; dato
+信|carta, mensaje; creer
+息|noticia; respirar
+号|número; señal
+图|imagen, plano
+象|elefante; imagen
+形|forma
+声|sonido, voz
+音|sonido
+义|justicia; significado
+理|razón, principio
+科|ciencia, rama
+技|técnica
+术|técnica, arte
+史|historia
+世|mundo; generación
+界|límite, ámbito
+神|dios, espíritu
+鬼|fantasma
+灵|espíritu; ingenioso
+影|sombra; imagen
+亻|persona (radical)
+氵|agua (radical)
+扌|mano (radical)
+忄|corazón, emoción (radical)
+讠|habla (radical)
+饣|comida (radical)
+纟|seda, hilo (radical)
+钅|metal (radical)
+艹|hierba, planta (radical)
+宀|techo (radical)
+辶|caminar, movimiento (radical)
+彳|paso, andar (radical)
+犭|animal, perro (radical)
+礻|altar, ritual (radical)
+衤|ropa (radical)
+灬|fuego (radical)
+冫|hielo (radical)
+刂|cuchillo (radical)
+阝|colina o ciudad (radical)
+卩|sello (radical)
+冖|cubierta (radical)
+广|amplio; cobertizo
+厂|fábrica; acantilado
+疒|enfermedad (radical)
+囗|recinto (radical)
+夂|ir despacio (radical)
+攵|golpear (radical)
+殳|arma, golpear (radical)
+爫|garra (radical)
+罒|red (radical)
+覀|oeste, cubrir (radical)
+夕|atardecer
+尸|cadáver; cuerpo (radical)
+巾|paño
+干|seco; hacer (gàn)
+幺|diminuto
+寸|pulgada china
+尢|cojo (radical)
+屮|brote (radical)
+巛|río (radical)
+己|uno mismo
+已|ya
+士|erudito, soldado
+夊|andar lento (radical)
+尚|todavía; estimar
+丿|trazo descendente
+丶|punto (trazo)
+丨|trazo vertical
+亅|gancho (trazo)
+乙|segundo (tallo celeste)
+冂|marco, límite (radical)
+凵|recipiente abierto (radical)
+匕|cuchara, daga
+匚|caja (radical)
+勹|envolver (radical)
+厶|privado (radical)
+廴|zancada larga (radical)
+廾|dos manos (radical)
+弋|estaca, tiro con cuerda
+彐|hocico (radical)
+彡|trazos de adorno (radical)
+戶|puerta, hogar
+爿|tabla partida (radical)
+片|rebanada, hoja
+牜|vaca, buey (radical)
+玉|jade
+玄|oscuro, misterioso
+瓜|melón, calabaza
+瓦|teja
+甘|dulce
+疋|pie; rollo de tela
+癶|pasos (radical)
+皿|plato, vasija
+矛|lanza
+禾|cereal en la planta
+穴|cueva, hueco
+竹|bambú
+缶|vasija de barro
+而|y, pero
+耒|arado
+聿|pincel
+臣|ministro, súbdito
+自|uno mismo; desde
+至|llegar; hasta
+臼|mortero
+舟|bote
+艮|montaña; octavo trigrama
+虍|tigre (radical)
+襾|cubrir (radical)
+角|cuerno; esquina
+谷|valle; grano
+豆|frijol
+豕|cerdo
+豸|felino, reptil (radical)
+贝|concha; riqueza
+赤|rojo
+辛|amargo, penoso
+辰|quinta rama terrestre
+邑|ciudad
+酉|vino (décima rama terrestre)
+釆|distinguir
+隶|esclavo, subordinado
+隹|ave de cola corta
+非|no, erróneo
+革|cuero; reformar
+韦|cuero curtido
+韭|puerro
+页|página
+香|fragante
+鬲|caldero
+麦|trigo
+麻|cáñamo; entumecido
+鼎|trípode ritual
+鼓|tambor
+鼠|rata, ratón
+示|mostrar
+卜|adivinación
