@@ -13,6 +13,7 @@ from pymongo.errors import PyMongoError
 
 RUTA_ENV = Path(__file__).resolve().parents[1] / "base_datos" / ".env"
 ESPERA_MS = 1500
+MAX_FAMILIA = 3
 
 
 class BaseNoDisponible(RuntimeError):
@@ -39,14 +40,26 @@ def _conexion_local() -> MongoClient | None:
 
 
 def consulta_ficha(caracter: str) -> list[dict]:
-    """Agregación: el carácter junto con los datos de su radical y de sus componentes."""
+    """Agregación: el carácter junto con su radical, sus componentes y su familia."""
     resumen = {"pinyin": 1, "significado_es": 1, "definicion_en": 1}
+    # Familia: otros caracteres con el mismo radical. Solo los que el modelo puede
+    # reconocer y tienen significado en español; el índice de `radical` acelera la búsqueda.
+    familia = [
+        {"$match": {"_id": {"$ne": caracter}, "en_modelo": True, "significado_es": {"$exists": True},
+                    # El radical mismo no se repite: la ficha ya lo muestra aparte
+                    "$expr": {"$ne": ["$_id", "$radical"]}}},
+        {"$sort": {"_id": 1}},
+        {"$limit": MAX_FAMILIA},
+        {"$project": resumen},
+    ]
     return [
         {"$match": {"_id": caracter}},
         {"$lookup": {"from": "caracteres", "localField": "radical", "foreignField": "_id",
                      "pipeline": [{"$project": resumen}], "as": "datos_radical"}},
         {"$lookup": {"from": "caracteres", "localField": "componentes", "foreignField": "_id",
                      "pipeline": [{"$project": resumen}], "as": "datos_componentes"}},
+        {"$lookup": {"from": "caracteres", "localField": "radical", "foreignField": "radical",
+                     "pipeline": familia, "as": "datos_familia"}},
     ]
 
 
@@ -79,6 +92,8 @@ def dar_forma(documento: dict) -> dict:
         "radical": parte(radical, radicales) if radical else None,
         # En el orden en que aparecen al escribir el carácter, no en el que los devuelve $lookup
         "componentes": [parte(c, componentes) for c in documento.get("componentes", [])],
+        # Sin radical, $lookup juntaría caracteres que no tienen nada en común
+        "familia": [parte(d["_id"], {d["_id"]: d}) for d in documento.get("datos_familia", [])] if radical else [],
     }
 
 

@@ -46,7 +46,7 @@ data class Reconocimiento(
     }
 }
 
-/** Radical o componente de un carácter. */
+/** Radical, componente o pariente de un carácter. */
 data class Parte(val caracter: String, val pinyin: List<String>, val significado: String?)
 
 /** Respuesta de `GET /caracter/{c}`: lo que la base de datos sabe del carácter. */
@@ -60,11 +60,14 @@ data class Ficha(
     val sinRevisar: Boolean,
     val radical: Parte?,
     val componentes: List<Parte>,
+    /** Otros caracteres con el mismo radical. */
+    val familia: List<Parte> = emptyList(),
 ) {
     companion object {
         fun desdeJson(texto: String): Ficha {
             val json = JSONObject(texto)
             val componentes = json.getJSONArray("componentes")
+            val familia = json.optJSONArray("familia")
             return Ficha(
                 caracter = json.getString("caracter"),
                 pinyin = lecturas(json),
@@ -73,6 +76,7 @@ data class Ficha(
                 sinRevisar = json.optBoolean("sin_revisar"),
                 radical = json.optJSONObject("radical")?.let(::parte),
                 componentes = List(componentes.length()) { parte(componentes.getJSONObject(it)) },
+                familia = List(familia?.length() ?: 0) { parte(familia!!.getJSONObject(it)) },
             )
         }
 

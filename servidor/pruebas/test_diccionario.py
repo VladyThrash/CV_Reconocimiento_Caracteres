@@ -26,6 +26,10 @@ DOCUMENTO = {
         {"_id": "子", "pinyin": ["zǐ"], "definicion_en": "child"},
         {"_id": "女", "pinyin": ["nǚ"], "significado_es": "mujer"},
     ],
+    "datos_familia": [
+        {"_id": "她", "pinyin": ["tā"], "significado_es": "ella"},
+        {"_id": "妈", "pinyin": ["mā"], "significado_es": "mamá"},
+    ],
 }
 
 
@@ -54,6 +58,13 @@ def test_da_forma_respetando_orden_e_idioma():
     assert ficha["radical"]["significado"] == "mujer"
     assert [c["caracter"] for c in ficha["componentes"]] == ["女", "子"]
     assert ficha["componentes"][1]["idioma"] == "en"
+    assert [c["caracter"] for c in ficha["familia"]] == ["她", "妈"]
+    assert ficha["familia"][1]["significado"] == "mamá"
+
+
+def test_sin_radical_no_hay_familia():
+    ficha = dar_forma({"_id": "A", "radical": "", "datos_familia": [{"_id": "B"}]})
+    assert ficha["familia"] == []
 
 
 def test_sin_traduccion_usa_el_ingles_y_tolera_partes_desconocidas():

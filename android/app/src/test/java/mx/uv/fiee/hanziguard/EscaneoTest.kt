@@ -95,5 +95,16 @@ class EscaneoTest {
         assertEquals("mujer", f.radical?.significado)
         assertNull(f.componentes.single().significado)
         assertEquals(true, f.sinRevisar)
+        // Un servidor sin actualizar no manda la familia
+        assertEquals(emptyList<String>(), f.familia.map { it.caracter })
+    }
+
+    @Test
+    fun `lee la familia de un caracter`() {
+        val f = Ficha.desdeJson(
+            """{"caracter":"好","pinyin":["hǎo"],"significado":null,"idioma":null,"radical":null,"componentes":[],
+               "familia":[{"caracter":"她","pinyin":["tā"],"significado":"ella","idioma":"es"}]}""",
+        )
+        assertEquals("ella", f.familia.single().significado)
     }
 }

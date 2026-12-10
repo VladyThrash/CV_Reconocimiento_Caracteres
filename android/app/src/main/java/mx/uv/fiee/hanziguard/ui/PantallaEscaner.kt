@@ -296,10 +296,13 @@ private fun Visor(
             verticalArrangement = Arrangement.Bottom,
         ) {
             val consulta = escaneo.consulta
-            when {
-                alerta -> PanelObjetivo(partida, escaneo)
-                dibujando && consulta != null -> PanelNeon(Modifier.fillMaxWidth()) { PanelFicha(consulta, null, null) }
-                else -> PanelLectura(escaneo, errorCamara, alAjustes, alPedirRedLocal, vm::verTrazos)
+            // Con weight, los botones se miden primero y una ficha larga nunca los aplasta
+            Box(Modifier.weight(1f, fill = false)) {
+                when {
+                    alerta -> PanelObjetivo(partida, escaneo)
+                    dibujando && consulta != null -> PanelNeon(Modifier.fillMaxWidth()) { PanelFicha(consulta, null, null) }
+                    else -> PanelLectura(escaneo, errorCamara, alAjustes, alPedirRedLocal, vm::verTrazos)
+                }
             }
             Spacer(Modifier.height(8.dp))
             Row(
@@ -706,14 +709,22 @@ private fun PanelFicha(
             color = Colores.Tenue, tamano = 12, lineas = 2,
         )
     }
+    if (ficha.familia.isNotEmpty()) {
+        TextoHud(
+            "Familia: " + ficha.familia.joinToString(" · ") { "${it.caracter} ${sentidoCorto(it) ?: ""}" },
+            color = Colores.Cian, tamano = 12, lineas = 1,
+        )
+    }
 }
 
 /** "女 nǚ (mujer)"; del significado solo la primera acepción, para que quepa. */
 private fun describir(parte: Parte): String {
     val lectura = parte.pinyin.firstOrNull()?.let { " $it" } ?: ""
-    val sentido = parte.significado?.split(';', ',')?.first()?.trim()?.let { " ($it)" } ?: ""
+    val sentido = sentidoCorto(parte)?.let { " ($it)" } ?: ""
     return parte.caracter + lectura + sentido
 }
+
+private fun sentidoCorto(parte: Parte): String? = parte.significado?.split(';', ',')?.first()?.trim()
 
 /** Imagen preprocesada que recibe el modelo; ayuda a entender sus lecturas. */
 @Composable

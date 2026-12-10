@@ -29,6 +29,8 @@ recorrido; ambos en orden de escritura.
 
 - Validación de esquema (`$jsonSchema`) e índices en `radical`, `componentes` y `pinyin`.
 - La ficha es una agregación con `$lookup` para traer los datos del radical y de los componentes.
+- La misma agregación arma la **familia**: hasta tres caracteres con el mismo radical (`$lookup` de la colección
+  consigo misma, con `$match`, `$sort` y `$limit`, sobre el índice de `radical`).
 - Roles propios: `lectorCaracteres` (solo `find`, en `caracteres` y `trazos`) para `hg_servidor`, que usa el
   servidor, y `editorCaracteres` (altas, bajas, cambios y consultas en `caracteres`) para `hg_editor`.
 
