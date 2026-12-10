@@ -74,8 +74,7 @@ def leer_env(ruta: Path = CARPETA / ".env") -> dict[str, str]:
 def componentes_de(descomposicion: str) -> list[str]:
     """Quita los operadores de composición (⿰, ⿱…).
 
-    Si la fuente desconoce alguna parte (？) no devuelve nada: mostrar solo las demás confunde
-    (para 水 quedaría únicamente el gancho 亅).
+    Si la fuente desconoce alguna parte (？) no devuelve nada: mostrar solo las demás confunde.
     """
     if "？" in descomposicion:
         return []

@@ -19,13 +19,11 @@ Integrantes: Orlando Madrigal Lagunes y Vladimir Yépez Contreras (Ingeniería I
  └───────────────────────────────┘               └──────────────────────────────────┘
 ```
 
-El modelo no se ejecuta en el teléfono, como establece la propuesta.
-
 | Carpeta | Contenido |
 | --- | --- |
 | `android/` | Proyecto de Android Studio (Kotlin, Jetpack Compose, CameraX, OpenGL ES 3.0) |
-| `servidor/` | API de inferencia en Python; `modelo/` son los módulos de Vladimir (ver `modelo/LEEME.md`) |
-| `base_datos/` | MongoDB con las fichas de los caracteres (ver `base_datos/LEEME.md`) |
+| `servidor/` | API de inferencia en Python; `modelo/` son los módulos de Vladimir |
+| `base_datos/` | MongoDB con las fichas de los caracteres |
 | `herramientas/` | Programa OpenGL original del villano y script que genera sus recursos para Android |
 
 ## Qué corresponde a cada materia
@@ -75,7 +73,7 @@ Si el entorno ya existía antes de añadir la base, instala lo nuevo:
 
 Sin la base, la app reconoce igual pero no muestra pinyin, significado ni trazos.
 
-El orden de trazos sale de `base_datos/datos/makemeahanzi_trazos/graphics.txt` (ver [base_datos/LEEME.md](base_datos/LEEME.md)).
+El orden de trazos sale de `base_datos/datos/makemeahanzi_trazos/graphics.txt`.
 
 ### 4. App
 

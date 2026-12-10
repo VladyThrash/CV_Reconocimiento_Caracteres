@@ -1,6 +1,4 @@
 """Genera base_datos/.env con contraseñas aleatorias, si todavía no existe.
-
-El archivo queda fuera del control de versiones (ver .gitignore).
 """
 
 import secrets
@@ -16,7 +14,7 @@ def main() -> None:
         return
     lineas = [f"{clave}={secrets.token_urlsafe(18)}" for clave in CLAVES]
     RUTA.write_text("\n".join(lineas) + "\n", encoding="utf-8")
-    print(f"Contraseñas nuevas guardadas en {RUTA.name} (no lo compartas ni lo subas al repositorio).")
+    print(f"Contraseñas nuevas guardadas en {RUTA.name}.")
 
 
 if __name__ == "__main__":

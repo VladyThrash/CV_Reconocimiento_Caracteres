@@ -5,7 +5,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Expresiones del programa original (teclas 1 a 6). */
+/** Expresiones del programa original. */
 enum class Expresion(val etiqueta: String) {
     NEUTRO("Neutro"),
     FELIZ("Feliz"),
@@ -50,8 +50,7 @@ class MallaRostro(val nodos: FloatArray, val triangulos: IntArray, val borde: In
 }
 
 /**
- * Deformación de la malla por expresiones. Traducción directa de `aplicar_estado`,
- * `desplazar_region`, `desplazar_mandibula` y `cambiar_expresion` del programa en C.
+ * Deformación de la malla por expresiones.
  */
 class AnimadorRostro(private val malla: MallaRostro) {
     /** Posiciones actuales (x, y, z por nodo). */

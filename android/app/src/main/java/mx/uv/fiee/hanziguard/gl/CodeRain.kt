@@ -14,7 +14,7 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
- * Lluvia de código alrededor del villano (como `dibujarLluvia` del original). OpenGL ES no
+ * Lluvia de código alrededor del villano. OpenGL ES no
  * tiene `glutBitmapCharacter`, así que cada carácter es un cuadro texturizado desde un atlas
  * de glifos generado al arrancar.
  */
@@ -45,7 +45,6 @@ class CodeRain {
     }
 
     fun avanzar(segundos: Float) {
-        // El original actualiza cada 16 ms; las velocidades están expresadas por paso
         acumulado = (acumulado + segundos).coerceAtMost(0.1f)
         while (acumulado >= PASO_TIEMPO) {
             acumulado -= PASO_TIEMPO
@@ -90,7 +89,7 @@ class CodeRain {
                     b = secundario
                 }
 
-                // Tamaño proporcional a la profundidad: se ven iguales en pantalla, como el bitmap original
+                // Tamaño proporcional a la profundidad: se ven iguales en pantalla
                 val medioAncho = 0.0056f * profundidad
                 val medioAlto = 0.0090f * profundidad
                 val glifo = texto[c][k]

@@ -4,5 +4,3 @@ En el equipo donde se entrenó está en:
     train/runs/classify/train*/weights/best.pt
 
 No hace falta reiniciar el servidor: lo carga en la siguiente petición.
-
-Solo uses un archivo .pt que venga de tu compañero: cargar un .pt ejecuta código.

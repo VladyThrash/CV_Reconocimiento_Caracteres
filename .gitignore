@@ -9,9 +9,6 @@ servidor/pesos/*.pt
 # Contraseñas locales de MongoDB
 base_datos/.env
 
-# Respaldos locales
-_respaldos/
-
 # Android
 android/.gradle/
 android/.kotlin/
@@ -23,7 +20,3 @@ android/app/build/
 
 # Orden de trazos: se descarga con base_datos/descargar_trazos.ps1 (31 MB)
 base_datos/datos/makemeahanzi_trazos/graphics.txt
-
-# Copia previa de un archivo del modelo y guia personal de subida a Git
-*.anterior
-_guia_subida_git.md

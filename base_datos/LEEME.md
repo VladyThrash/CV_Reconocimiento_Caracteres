@@ -18,9 +18,6 @@ Requiere el entorno del servidor (`servidor\.venv`) con `pip install -r servidor
 El contenedor vuelve a arrancar solo cuando se abre Docker Desktop. Si la base está apagada, la app sigue
 reconociendo caracteres y avisa que la ficha no está disponible.
 
-`.env` no se sube al repositorio. Si se borra pero el volumen de Docker sigue existiendo, la contraseña de
-administrador ya no coincidirá.
-
 ## Diseño
 
 Base `hanziguard`, colección `caracteres`, un documento por carácter (`_id` es el carácter):
@@ -42,7 +39,7 @@ recorrido; ambos en orden de escritura.
 - `datos/makemeahanzi_trazos/graphics.txt` (30.8 MB, no se sube al repositorio: `descargar_trazos.ps1` lo baja):
   mismo proyecto, derivado de las fuentes Arphic PL KaitiM
   GB y UKai, **Arphic Public License**. La licencia está junto al archivo (`ARPHICPL.TXT`) y debe acompañarlo
-  siempre; hay que citarlo en la entrega. El archivo no se modifica. Al cargarlo en MongoDB (desde el
+  siempre. El archivo no se modifica. Al cargarlo en MongoDB (desde el
   2026-12-04) solo cambian los nombres de los campos (`strokes` → `contornos`, `medians` → `medianas`,
   `character` → `_id`); la geometría es la original. Tiene trazos para 6864 de los 7185 hanzi del modelo
   (95.5 %).
@@ -53,6 +50,3 @@ recorrido; ambos en orden de escritura.
 
 Para corregir una traducción, edita `significados_es.txt` y vuelve a ejecutar `iniciar_base.ps1`. Los documentos
 marcados en la base como `traduccion: "revisada"` no se sobrescriben.
-
-La fuente a veces da una sola lectura y sin tono (por ejemplo, 子 aparece como "zi" y no "zǐ"): conviene
-revisar el pinyin de los caracteres que se vayan a mostrar en la presentación.
