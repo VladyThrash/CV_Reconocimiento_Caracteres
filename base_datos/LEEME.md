@@ -53,6 +53,3 @@ recorrido; ambos en orden de escritura.
 
 Para corregir una traducción, edita `significados_es.txt` y vuelve a ejecutar `iniciar_base.ps1`. Los documentos
 marcados en la base como `traduccion: "revisada"` no se sobrescriben.
-
-La fuente a veces da una sola lectura y sin tono (por ejemplo, 子 aparece como "zi" y no "zǐ"): conviene
-revisar el pinyin de los caracteres que se vayan a mostrar en la presentación.
